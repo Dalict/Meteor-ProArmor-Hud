@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "pro-armor-hud",
+  "version": "${version}",
+  "name": "Pro Armor HUD",
+  "description": "A more professional armor durability HUD above the hunger bar.",
+  "authors": [
+    "Dalict"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "meteor": [
+      "com.dalict.proarmorhud.ProArmorHudAddon"
+    ]
+  },
+  "depends": {
+    "minecraft": "${minecraft_compat}",
+    "meteor-client": "${meteor_compat}"
+  },
+  "custom": {
+    "meteor-client:color": "145,61,226"
+  }
+}
