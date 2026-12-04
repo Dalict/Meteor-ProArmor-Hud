@@ -43,6 +43,9 @@ public class ProArmorHud extends Module {
         Player player = mc.player;
         if (player == null || mc.level == null) return;
 
+        // Match the vanilla HUD: F1 hides the HUD and F3's debug overlay takes over the screen.
+        if (mc.gameRenderer.gameRenderState().guiRenderState.isHudHidden || mc.debugEntries.isOverlayVisible()) return;
+
         int rowWidth = SLOTS.length * ICON_SIZE + (SLOTS.length - 1) * ICON_GAP;
         int centerX = event.screenWidth / 2 + 51;
         int rowX = centerX - rowWidth / 2;
