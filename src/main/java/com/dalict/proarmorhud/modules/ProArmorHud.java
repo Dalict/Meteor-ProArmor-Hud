@@ -1,5 +1,7 @@
 package com.dalict.proarmorhud.modules;
 
+import com.dalict.proarmorhud.hud.HungerBarAnchor;
+import com.dalict.proarmorhud.hud.VanillaHudLayout;
 import meteordevelopment.meteorclient.events.render.Render2DEvent;
 import meteordevelopment.meteorclient.settings.EnumSetting;
 import meteordevelopment.meteorclient.settings.Setting;
@@ -29,7 +31,7 @@ public class ProArmorHud extends Module {
 
     private final Setting<LocatorBarMode> locatorBar = sgGeneral.add(new EnumSetting.Builder<LocatorBarMode>()
         .name("locator-bar")
-        .description("Reserves the 1.21.6+ locator bar slot. Auto reserves it when other players are listed.")
+        .description("Extra reservation for the contextual bar slot. Actually rendered vanilla HUD rows are always measured and avoided automatically.")
         .defaultValue(LocatorBarMode.AUTO)
         .build()
     );
@@ -47,22 +49,14 @@ public class ProArmorHud extends Module {
         if (mc.gameRenderer.gameRenderState().guiRenderState.isHudHidden || mc.debugEntries.isOverlayVisible()) return;
 
         int rowWidth = SLOTS.length * ICON_SIZE + (SLOTS.length - 1) * ICON_GAP;
-        int centerX = event.screenWidth / 2 + 51;
-        int rowX = centerX - rowWidth / 2;
+        int rowX = HungerBarAnchor.centerX(event.screenWidth) - rowWidth / 2;
 
-        // The row is anchored to the vanilla HUD stack: hotbar, XP/locator bar,
-        // hunger, and air bubbles. It keeps the hunger-bar center line and only moves vertically.
-        int anchorY = event.screenHeight;
-        boolean spectator = player.isSpectator();
-        boolean creative = player.isCreative();
-
-        if (!spectator) anchorY = Math.min(anchorY, event.screenHeight - 22);
-        if (!spectator && shouldReserveLocator()) anchorY = Math.min(anchorY, event.screenHeight - 29);
-        if (!creative && !spectator) anchorY = Math.min(anchorY, event.screenHeight - 39);
-        if (!spectator && (player.isUnderWater() || player.getAirSupply() < player.getMaxAirSupply())) {
-            anchorY = Math.min(anchorY, event.screenHeight - 49);
+        // The row keeps the hunger-bar center line and only moves vertically with the vanilla HUD stack.
+        // Measure the actual vanilla HUD regions overlapping this row instead of enumerating states.
+        int anchorY = VanillaHudLayout.topYAbove(rowX, rowX + rowWidth, event.screenHeight);
+        if (!player.isSpectator() && shouldReserveLocator()) {
+            anchorY = Math.min(anchorY, event.screenHeight - 29);
         }
-
         int iconY = anchorY - BOTTOM_GAP - ICON_SIZE;
 
         double textHeight = mc.font.lineHeight * PERCENT_SCALE;
@@ -101,7 +95,7 @@ public class ProArmorHud extends Module {
     private boolean shouldReserveLocator() {
         if (locatorBar.get() == LocatorBarMode.ALWAYS) return true;
         if (locatorBar.get() == LocatorBarMode.NEVER) return false;
-        return mc.getConnection() != null && mc.getConnection().getOnlinePlayers().size() > 1;
+        return HungerBarAnchor.hasOtherPlayers();
     }
 
     private enum LocatorBarMode {

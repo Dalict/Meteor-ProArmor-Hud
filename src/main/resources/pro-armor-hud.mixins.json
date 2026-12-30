@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.dalict.proarmorhud.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "GuiGraphicsExtractorMixin",
+    "HudMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

@@ -14,6 +14,9 @@
       "com.dalict.proarmorhud.ProArmorHudAddon"
     ]
   },
+  "mixins": [
+    "pro-armor-hud.mixins.json"
+  ],
   "depends": {
     "minecraft": "${minecraft_compat}",
     "meteor-client": "${meteor_compat}"
